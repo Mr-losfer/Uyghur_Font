@@ -49,7 +49,8 @@ $filteredFonts = $search ? array_filter($allFonts, function($font) use ($search)
             <div class="font-card">
                 <h3 class="font-name"><?= htmlspecialchars($font['dir'] ? $font['dir'].' / ' : '').htmlspecialchars($font['name']) ?></h3>
                 <div class="preview-text" style="font-family: 'Preview-<?= md5($font['path']) ?>';">
-                    ئۇيغۇرچە چەكلىك مۇنبەر (维吾尔语示例文本)
+                      شىنجاڭ لوسفېر تورى 
+                      (维吾尔语示例文本)
                 </div>
                 <style>
                     @font-face {
