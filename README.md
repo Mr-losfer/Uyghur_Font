@@ -2,7 +2,7 @@
 
 这是一个包含多种字体文件的项目，适用于需要丰富字体资源的开发者和设计师。
 ![输入图片说明](font/image.png)
-预览演示站:[http://ccyun.losfer.top/fonts/](http://ccyun.losfer.top/fonts/)
+预览演示站:[https://mr-losfer.github.io/Uyghur_Font/](https://mr-losfer.github.io/Uyghur_Font/)
 
 ## 功能特点
 
