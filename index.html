@@ -2375,6 +2375,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .top h1{font-size:26px;line-height:1.2;margin:8px 0 6px;letter-spacing:-.02em}
 .top p{margin:0;color:var(--muted);font-size:13px;max-width:560px}
+.stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--muted)}
+.stat b{color:var(--text);font-size:13px;font-variant-numeric:tabular-nums}
 .lang-btn,.back-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;color:var(--text);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer;text-decoration:none;transition:.15s}
 .lang-btn:active,.back-btn:active{transform:scale(.96)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.025)}
@@ -2441,6 +2444,10 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
       <button class="lang-btn" id="langBtn" type="button">ئۇيغۇرچە</button>
     </div>
     <p id="pageSub">免费下载维吾尔语字体，按分类浏览，点击预览按需加载，节省流量。支持字体文件与 CSS 链接复制。</p>
+    <div class="stats">
+      <span class="stat"><span id="statViewsLabel">总预览</span><b id="statViews">--</b></span>
+      <span class="stat"><span id="statDownloadsLabel">总下载</span><b id="statDownloads">--</b></span>
+    </div>
   </header>
 
   <section class="card" id="catCard">
@@ -2482,6 +2489,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
       empty:'没有找到匹配的字体',loading:'加载中...',total:function(n){return '共 '+n+' 个字体';},
       sample:'لوسفېر تورى\nLOSFER.CN\n欢迎来到 LOSFER\n1234567890',sampleHint:'维吾尔语 / 拉丁 / 中文 / 数字',
       sortName:'名称',sortSize:'大小',disclaimer:'字体版权归原作者所有，仅限学习交流使用。',toastCopied:'链接已复制到剪贴板'
+      ,statViews:'总预览',statDownloads:'总下载'
     },
     ug:{
       title:'ئۇيغۇرچە خەت نۇسخىسى',sub:'ئۇيغۇرچە خەت نۇسخىلىرىنى ھەقسىز چۈشۈرۈڭ، تۈر بويىچە كۆرۈڭ، كۆرگەندە يۈكلىنىدۇ.',
@@ -2490,6 +2498,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
       empty:'خەت تېپىلمىدى',loading:'يۈكلەنمەكتە...',total:function(n){return 'جەمئىي '+n+' خىل';},
       sample:'لوسفېر تورى\nLOSFER.CN\n欢迎来到 LOSFER\n1234567890',sampleHint:'ئۇيغۇرچە / لاتىن / خەنزۇچە / رەقەم',
       sortName:'ئىسىم',sortSize:'چوڭلۇقى',disclaimer:'خەت ھوقۇقى ئەسلى ئاپتورغا تەۋە، پەقەت ئۆگىنىش ئۈچۈن.',toastCopied:'ئۇلانما كۆچۈرۈلدى'
+      ,statViews:'جەمئىي كۆرۈش',statDownloads:'جەمئىي چۈشۈرۈش'
     }
   };
   var lang = localStorage.getItem('ufont_lang') || 'zh';
@@ -2513,6 +2522,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
     $('fontTitle').textContent=t.fontTitle; $('backBtn').textContent=t.back;
     $('searchInput').placeholder=t.search; $('disclaimer').textContent=t.disclaimer;
     $('langBtn').textContent=lang==='ug'?'中文':'ئۇيغۇرچە';
+    $('statViewsLabel').textContent=t.statViews; $('statDownloadsLabel').textContent=t.statDownloads;
     document.querySelector('[data-sort="name"]').textContent=t.sortName;
     document.querySelector('[data-sort="size"]').textContent=t.sortSize;
     renderCats(); if(currentCat) renderFonts(currentCat);
@@ -2569,8 +2579,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
           '<div class="pv-hint">'+esc(t.sampleHint)+'</div></div>'+
         '<div class="action-bar">'+
           '<a class="copy-btn dl" href="'+esc(u)+'" download>'+esc(t.dl)+'</a>'+
-          '<button class="copy-btn css" data-css="'+esc(cssUrlOf(f))+'" type="button">'+esc(t.css)+'</button>'+
-          '<button class="copy-btn cp" data-cp="'+esc(u)+'" type="button">'+esc(t.copy)+'</button>'+
+          '<button class="copy-btn css" data-css="'+esc(cssUrlOf(f))+'">'+esc(t.css)+'</button>'+
+          '<button class="copy-btn cp" data-cp="'+esc(u)+'">'+esc(t.copy)+'</button>'+
         '</div></div>';
     }).join('');
     setupLazyPreview();
@@ -2607,6 +2617,25 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
   }
 
   function toast(msg){var el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},1800);}
+
+  // ---- 统计（总预览 / 总下载）：免费公共计数服务 Abacus，失败时显示 -- ----
+  var STAT_API='https://abacus.jasoncameron.dev';
+  var STAT_NS='losfer-uyghur-font';
+  function fmtNum(n){try{return Number(n).toLocaleString('en-US');}catch(e){return String(n);}}
+  function statReq(mode,key){
+    return fetch(STAT_API+'/'+mode+'/'+STAT_NS+'/'+key,{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){return d&&typeof d.value==='number'?d.value:(d&&d.error==='Key not found'?0:null);})
+      .catch(function(){return null;});
+  }
+  function setStat(id,v){if(v!=null){var el=$(id);if(el)el.textContent=fmtNum(v);}}
+  function initStats(){
+    statReq('hit','page_views').then(function(v){setStat('statViews',v);});
+    statReq('get','total_downloads').then(function(v){setStat('statDownloads',v);});
+  }
+  function countDownload(){
+    statReq('hit','total_downloads').then(function(v){setStat('statDownloads',v);});
+  }
   function copyText(text,btn){
     var done=function(){if(btn){var old=btn.textContent;btn.textContent=t.copied;btn.classList.add('ok');setTimeout(function(){btn.textContent=old;btn.classList.remove('ok');},1500);}toast(t.toastCopied);};
     if(navigator.clipboard&&window.isSecureContext!==false){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text,done);});}
@@ -2617,6 +2646,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
   document.addEventListener('click',function(e){
     var cp=e.target.closest?e.target.closest('.copy-btn.cp'):null;
     var cs=e.target.closest?e.target.closest('.copy-btn.css'):null;
+    var dl=e.target.closest?e.target.closest('.copy-btn.dl'):null;
+    if(dl){countDownload();}
     if(cp){var rel=cp.getAttribute('data-cp');var base=location.href.split('?')[0].split('#')[0];var full=base.replace(/[^/]*$/,'')+rel;copyText(full,cp);}
     if(cs){copyText(cs.getAttribute('data-css'),cs);}
   });
@@ -2632,6 +2663,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
   });
 
   applyLang();
+  initStats();
   var pl=$('pageLoading');if(pl){pl.classList.add('hide');setTimeout(function(){if(pl.parentNode)pl.parentNode.removeChild(pl);},400);}
 })();
 </script>
